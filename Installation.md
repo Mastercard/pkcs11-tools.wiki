@@ -1,5 +1,3 @@
-# Installation instructions
-----
 ## Notes
 The toolkit has no path hardcoded. As such, the prefix does not really matter at compilation time. This variable is adjusted below when invoking configure, in order to allow building the tooklit without requiring root privileges.
 
