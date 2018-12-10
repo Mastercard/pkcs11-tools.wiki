@@ -224,11 +224,12 @@ key unwrapping succeeded
 ## Installation
 
 The project can compile on many platforms, including Linux, AIX, Solaris. Using cross-compilers, it is also possible to compile for the Windows platform. Compilation under MacOS requires [brew](https://brew.sh/).
-Please refer to [docs/INSTALL.md](docs/INSTALL.md) for installation instructions.
+Please refer to [Installation](Installation) for installation instructions.
 
 ## Manual
 
-Please refer to [docs/MANUAL.md](docs/MANUAL.md) for instructions / how-to guide.
+Please refer to [Manual](Manual) for instructions.
+There is also an How-to guide for [working with NSS keystores](working-with-nss-keystores).
 
 ## Contributing
 
