@@ -1,5 +1,3 @@
-# NSS Keystores How-to guide
-
 ## Introduction
 
 NSS can be used as a PKCS#11 token; it does expose a PKCS#11-compatible API, excepting for the call to `C_Initialize()`. Hopefully, the pkcs11-toolkit can handle the specific case. This short How-to guide explains how to deal with these keystores.
