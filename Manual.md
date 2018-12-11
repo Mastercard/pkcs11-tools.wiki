@@ -22,85 +22,96 @@ For these reasons, this toolkit was created in order to bring the following func
 -   Whenever possible, "unix"-like commands style
 
 
-## CKA\_ID algorithm
-CKA\_ID value is set according to the rules below:
--   If the key is of type RSA, CKA\_ID is the SHA-1 of the public modulus (stored in CKA\_MODULUS attribute)
--   If the key is of type DSA or DH, CKA\_ID is the SHA-1 of the public key (stored in CKA\_VALUE attribute)
--   if the key is of type EC/ECDSA, CKA\_ID is the SHA-1 of the curve point, uncompressed, in its octet-string representation (stored in
-    CKA\_EC\_POINT attribute)
-
- |Key type   |CKA\_ID is the sha-1 of                            |
- |-----------|---------------------------------------------------|
- |RSA        |The public key modulus stored in CKA\_MODULUS      |
- |DSA or DH  |The public key stored in CKA\_VALUE                |
- |EC/ECDSA   |The curve point in its OCTET-STRING representation stored in CKA\_EC\_POINT  |
+## `CKA_ID` algorithm
+`CKA_ID` value is set according to the rules below:
+-   If the key is of type RSA, `CKA_ID` is the SHA-1 of the public modulus (stored in `CKA_MODULUS` attribute)
+-   If the key is of type DSA or DH, `CKA_ID` is the SHA-1 of the public key (stored in `CKA_VALUE` attribute)
+-   if the key is of type EC/ECDSA, `CKA_ID` is the SHA-1 of the curve point, uncompressed, in its octet-string representation (stored in
+    `CKA_EC_POINT` attribute)
 
 ## List of commands:
 The following commands are supported:
 
-|command name          |description                                                                       |
-|----------------------|----------------------------------------------------------------------------------|
-|```p11cat```          |prints out in PEM format the content of a certificate or public key               |
-|```p11more```         |prints out, in human-readable format, the content of a certificate or public key  |
-|```p11keygen```       |generates key                                                                     |
-|```p11kcv```          |Computes a key check value                                                        |
-|```p11od```           |object dumper, dumps all attributes of an object                                  |
-|```p11setattr```      |set attribute of an object                                                        |
-|```p11importcert```   |import certificate and binds it accordingly with key pair if any                  |
-|```p11importpubk```   |import of a standalone public key                                                 |
-|```p11importdata```   |import a data file                                                                |
-|```p11ls```           |list content of a token                                                           |
-|```p11req```          |generate CSR                                                                      |
-|```p11slotinfo```     |print slot information, including mechanisms                                      |
-|```p11mv```           |"move" (i.e. rename) object                                                       |
-|```p11rm```           |delete object                                                                     |
-|```masqreq```         |tune a CSR to adjust DN and other fields (without re-signing)                     |
-|```p11wrap```         |Wrap a key using another key                                                      |
-|```p11unwrap```       |Unwrap a key using another key                                                    |
+|command name                      |description                                                                       |
+|----------------------------------|----------------------------------------------------------------------------------|
+|[`p11cat`](#p11cat)               |prints out in PEM format the content of a certificate or public key               |
+|[`p11more`](#p11more)             |prints out, in human-readable format, the content of a certificate or public key  |
+|[`p11keygen`](#p11keygen)         |generates key                                                                     |
+|[`p11kcv`](#p11kcv)               |computes a key check value                                                        |
+|[`p11od`](#p11od)                 |object dumper, dumps all attributes of an object                                  |
+|[`p11setattr`](#p11setattr)       |set attribute of an object                                                        |
+|[`p11importcert`](#p11importcert) |import certificate and binds it accordingly with key pair if any                  |
+|[`p11importpubk`](#p11importpubk) |import of a standalone public key                                                 |
+|[`p11importdata`](#p11importdata) |import a data file                                                                |
+|[`p11ls`](#p11ls)                 |list content of a token                                                           |
+|[`p11req`](#p11req)               |generate CSR                                                                      |
+|[`p11slotinfo`](#p11slotinfo)     |print slot information, including mechanisms                                      |
+|[`p11mv`](#p11mv)                 |"move" (i.e. rename) object                                                       |
+|[`p11rm`](#p11rm)                 |delete object                                                                     |
+|[`masqreq`](#masqreq)             |tune a CSR to adjust DN and other fields (without re-signing)                     |
+|[`p11wrap`](#p11wrap)             |wrap a key using another key                                                      |
+|[`p11unwrap`](#p11unwrap)         |unwrap a key using another key                                                    |
 
 ## Environment setup
 Each command can be invoked without the need of any environment variable. However, it can be cumbersome, as all token information must be passed as arguments. To ease the pain, a few environment variables can be specified:
 
--  ```PKCS11LIB``` : path to PKCS\#11 library
--  ```PKCS11NSSDIR``` : NSS configuration directory directive. This is for use with an NSS token, since it requires a supplementary initialization parameter. That parameter is in the form of ```[PATH]``` (key3/cert8 format) or ```sql:[PATH]``` (key4/cert9 format), and is containing the path to the NSS database.
--  ```PKCS11SLOT``` : token slot (integer), in which case the working token is at given slot index
--  ```PKCS11TOKENLABEL``` : token label, in which case the working token will be searched by name
--  ```PKCS11PASSWORD``` : password ( can be also ```:::nologin``` or ```:::exec:[PATH TO EXECUTABLE]``` )
+-  `PKCS11LIB` : path to PKCS\#11 library
+-  `PKCS11NSSDIR` : NSS configuration directory directive. This is for use with an NSS token, since it requires a supplementary initialization parameter. That parameter is in the form of `[PATH]` (key3/cert8 format) or `sql:[PATH]` (key4/cert9 format), and is containing the path to the NSS database.
+-  `PKCS11SLOT` : token slot (integer), in which case the working token is at given slot index
+-  `PKCS11TOKENLABEL` : token label, in which case the working token will be searched by name
+-  `PKCS11PASSWORD` : password ( can be also `:::nologin` or `:::exec:[PATH TO EXECUTABLE]` )
 
 Any Optional argument in conflict with these environment variables overrides them.
 
 ## Working with NSS library
 In order to use NSS library, there are two ways to specify where to find the key and cert databases
--   either set the ```PKCS11NSSDIR``` environment variable
--   or use the ```-m``` argument.
+-   either set the `PKCS11NSSDIR` environment variable
+-   or use the `-m` argument.
 
-##Interactive mode
+## Interactive mode
 If not token or slot is specified, then the utility will present a list of slots with token information and ask to choose one. Then password entry will happen interactively.
 
-##Do not login
-It is possible, for certain commands, to proceed without login in against the token, e.g. to access only public objects. Use ```-p``` parameter with ```:::nologin```
+## Do not login
+It is possible, for certain commands, to proceed without login in against the token, e.g. to access only public objects. Use `-p` parameter with `:::nologin`
 
 ## Use external password utility
-Similarily, It is possible to specify a command to execute to retrieve the password. Use ```-p``` parameter with ```:::exec:``` followed by the command to launch, between simple or double quotes (use simple quotes to avoid variable expansion on the quoted expression, and double quotes to allow it).
+Similarily, It is possible to specify a command to execute to retrieve the password. Use `-p` parameter with `:::exec:` followed by the command to launch, between simple or double quotes (use simple quotes to avoid variable expansion on the quoted expression, and double quotes to allow it).
 
 ```bash
 $ p11ls -s 1 -p :::exec:\"getpassword -label password-label\"
 ```
 
 ## Addressing objects
-When an object has a label value, it is represented as ```[object_class]/[label]```, where:
--   ```[object_class]``` can be one of ```pubk```, ```prvk```, ```seck```, ```cert```, ```data```
--   ```[label]``` is the value of the ```CKA_LABEL``` attribute
 
-e.g.: ```pubk/my-public-key-label```
+### common use
+When an object has a label value, it is represented as `[object_class]/[label]`, where:
+- `[object_class]` can be one of `pubk`, `prvk`, `seck`, `cert`, `data`
+- `[label]` is the value of the `CKA_LABEL` attribute
 
-When an object does not have a label value, then the ```CKA_ID``` attribute is used, and it is listed as ```[object_class]/id/{[hex-string-of-CKA_ID-value]}```
+e.g.: `pubk/my-public-key-label`
 
-e.g.: ```prvk/id/{39363231313338383739}```
+When an object does not have a label value, then the `CKA_ID` attribute is used, and it is listed as `[object_class]/id/{[hex-string-of-CKA_ID-value]}`
+
+e.g.: `prvk/id/{39363231313338383739}`
+
+Note that the hexadicemal string is case-insensitive\; it may also contain spaces and colon characters:
+e.g.: `prvk/id/{39:36:32:31 31:33:38:38:37 39}`
+
+### Using attributes directly
+It is also possible to specify the attribute directly, together with a value. Some examples:
+- `CKA_SENSITIVE/{01}` would refer to objects having `CKA_SENSITIVE` set to true
+- `CKA_LABEL/my-label` is equivalent to `my-label`
+- `CKA_SERIAL_NUMBER/{00fd45}` will search objects (certificates) having 00:fd:45 as their serial number.
+
+### shortcuts
+- `id` is a shortcut to `CKA_ID`
+- `label` is a shortcut to `CKA_LABEL` (when no attribute is specified, it is assumed to be `label`)
+- `sn` is a shortcut to `CKA_SERIAL_NUMBER`
+- `pubk`, `prvk`, `seck`, `data` and `cert` are shortcuts to `CKA_CLASS` with respective object class values.
 
 Help
 ----
-For all commands, the ```-h``` option prints out a short usage summary. 
+For all commands, the `-h` option prints out a short usage summary.
 
 Current limitations
 -------------------
@@ -113,25 +124,25 @@ This command provides basic information about slots and tokens connected to a li
 
 The following table lists the meaning of abbreviations:
 
- |abbreviation  |capability meaning          |
- |--------------|----------------------------|
- |```enc```           |Encryption                  |
- |```dec```           |Decryption                  |
- |```hsh```           |Hashing                     |
- |```sig```           |Signature                   |
- |```sir```           |Signature with recovery     |
- |```vfy```           |Verification                |
- |```vre```           |Verification with recovery  |
- |```gen```           |key generation              |
- |```gkp```           |key pair generation         |
- |```wra```           |Wrapping                    |
- |```unw```           |Unwrapping                  |
- |```der```           |Derivation                  |
+ |abbreviation  |capability meaning        |
+ |--------------|--------------------------|
+ |`enc`         |Encryption                |
+ |`dec`         |Decryption                |
+ |`hsh`         |Hashing                   |
+ |`sig`         |Signature                 |
+ |`sir`         |Signature with recovery   |
+ |`vfy`         |Verification              |
+ |`vre`         |Verification with recovery|
+ |`gen`         |key generation            |
+ |`gkp`         |key pair generation       |
+ |`wra`         |Wrapping                  |
+ |`unw`         |Unwrapping                |
+ |`der`         |Derivation                |
 
-Moreover, the last column indicates if the operation takes place inside the module (```HW```) or at the library level (```SW```).
+Moreover, the last column indicates if the operation takes place inside the module (`HW`) or at the library level (`SW`).
 
 ## p11ls
-This command allows to list the content of a token. Objects are grouped by type (certificates, secret keys, public keys, private keys). If a label is found, it is printed, otherwise the ```CKA_ID``` attribute is printed between brackets.
+This command allows to list the content of a token. Objects are grouped by type (certificates, secret keys, public keys, private keys). If a label is found, it is printed, otherwise the `CKA_ID` attribute is printed between brackets.
 
 It is also possible to filter through an object identifier, or a part of it.
 e.g. the following command will list all secret keys:
@@ -141,34 +152,34 @@ $ p11ls seck/
 
 For each object, a quick list of attributes is displayed. The following table lists the meaning of these abbreviations:
 
- |abbreviation  |capability meaning                                          |
- |--------------|------------------------------------------------------------|
- |```tok```     |object is on token (always true) |
- |```pub```     |object is public |
- |```prv```     |object is private |
- |```r/o```     |object is read only |
- |```r/w```     |object is writable (modifiable) |
- |```tru```     |object is trusted (CKA\_TRUST attribute is true) |
- |```wtt```     |object can be wrapped with another trusted key |
- |```loc```     |object has been created locally |
- |```imp```     |object has been imported |
- |```enc```     |object can be used for encryption |
- |```dec```     |object can be used for decryption |
- |```sig```     |object can be used for signature |
- |```sir```     |object can be used for signature with recovery |
- |```vfy```     |object can be used for signature verification |
- |```vre```     |object can be used for signature verification with recovery |
- |```wra```     |object can be used for key wrapping |
- |```unw```     |object can be used for key unwrapping |
- |```der```     |object can be used for key derivation |
- |```sen```     |object is sensitive |
- |```xtr```     |object is extractable |
- |```NXT```     |object has never been extractable |
- |```ASE```     |object has always been sensitive |
- |```key(param)``` |key algorithm and length or parameter |
+ |abbreviation  |capability meaning                                         |
+ |-------------|------------------------------------------------------------|
+ |`tok`        |object is on token (always true)                            |
+ |`pub`        |object is public                                            |
+ |`prv`        |object is private                                           |
+ |`r/o`        |object is read only                                         |
+ |`r/w`        |object is writable (modifiable)                             |
+ |`tru`        |object is trusted (`CKA_TRUST` attribute is true)           |
+ |`wtt`        |object can be wrapped with another trusted key              |
+ |`loc`        |object has been created locally                             |
+ |`imp`        |object has been imported                                    |
+ |`enc`        |object can be used for encryption                           |
+ |`dec`        |object can be used for decryption                           |
+ |`sig`        |object can be used for signature                            |
+ |`sir`        |object can be used for signature with recovery              |
+ |`vfy`        |object can be used for signature verification               |
+ |`vre`        |object can be used for signature verification with recovery |
+ |`wra`        |object can be used for key wrapping                         |
+ |`unw`        |object can be used for key unwrapping                       |
+ |`der`        |object can be used for key derivation                       |
+ |`sen`        |object is sensitive                                         |
+ |`xtr`        |object is extractable                                       |
+ |`NXT`        |object has never been extractable                           |
+ |`ASE`        |object has always been sensitive                            |
+ |`key(param)` |key algorithm and length or parameter                       |
 
 ## p11cat
-Given an object identifier, exctract the content in DER, base64 encoded format ( aka PEM format). The output of the command can be used to pipe in another command. Additionally, when used in conjuction with ```-x``` parameter on public keys, the output is tuned either to yield native format for RSA keys, and parameter files for DH, DSA, and EC keys.
+Given an object identifier, exctract the content in DER, base64 encoded format ( aka PEM format). The output of the command can be used to pipe in another command. Additionally, when used in conjuction with `-x` parameter on public keys, the output is tuned either to yield native format for RSA keys, and parameter files for DH, DSA, and EC keys.
 -   if the object is a certificate, then the certificate value is exported
 -   if the object is a public or a private key, the public key is exported.
 -   if the object is a secret or a private key, the commands refuses to execute
@@ -178,7 +189,7 @@ Given an object identifier, exctract the content in DER, base64 encoded format (
 Exctract the content of an object and display it in human-readable format. The same result could be achieved by using p11cat and piping the output into the relevant openssl command.
 
 ## p11mv
-given an object identifier, rename an object or a class of object. If no object class is given ( i.e. ```pubk/```, ```prvk/```, ```cert/```, ```seck/``` or ```data/```) then all objects of the class are renamed.
+given an object identifier, rename an object or a class of object. If no object class is given ( i.e. `pubk/`, `prvk/`, `cert/`, `seck/` or `data/`) then all objects of the class are renamed.
 
 The tool is interactive by default (this can be disabled by a flag): if a match is found, the user is requested to confirm the action.
 
@@ -189,7 +200,7 @@ move pubk/wrapperkey to pubk/other-wrapperkey ? (y/N)y
 $
 ```
 ## p11rm
-Given an object identifier, delete an object or a class of object. If no object class is given ( i.e. ```pubk/```, ```prvk/```, ```cert/```, ```seck/``` or ```data/```) then all objects of the class are removed.
+Given an object identifier, delete an object or a class of object. If no object class is given ( i.e. `pubk/`, `prvk/`, `cert/`, `seck/` or `data/`) then all objects of the class are removed.
 
 The tool is interactive by default (this can be disabled by a flag): if a match is found, the user is requested to confirm the action.
 ```bash
@@ -204,14 +215,14 @@ Object Dumper. Given an object identifier, prints attributes and values of an ob
 
 ## p11keygen
 Generate a key or a key pair. There are multiple options, but the more important are:
--   ```-i```: the label of the key
--   ```-k```: the key algorithm: rsa, ec, des, aes, generic, hmac (hmac and generic are synonyms), hmacsha1, hmacsha256, hmacsha384, hmacsha512 (these are nCipher-specific, and only available when the toolkit is compiled with nCipher extentions)
--   ```-b```: the key length in bits / ```-q```: curve parameter name for elliptic curve
+-   `-i`: the label of the key
+-   `-k`: the key algorithm: rsa, ec, des, aes, generic, hmac (hmac and generic are synonyms), hmacsha1, hmacsha256, hmacsha384, hmacsha512 (these are nCipher-specific, and only available when the toolkit is compiled with nCipher extentions)
+-   `-b`: the key length in bits / `-q`: curve parameter name for elliptic curve
 
 Moreover, it is possible to specify attributes to set at key inception. This is very important as usually attributes cannot be enabled on a key once it has been disabled, so make sure to specify the attribute at key creation.
 
 -   For key pairs, the tool will dispatch attributes pertaining to the relevant key (public or private).
--   For RSA key pairs, ```CKA_ID``` is adjusted to match IBM PKCS#11 JCE algorithm (the value is the SHA-1 of the key modulus).
+-   For RSA key pairs, `CKA_ID` is adjusted to match IBM PKCS#11 JCE algorithm (the value is the SHA-1 of the key modulus).
 
 ```bash
 $ p11keygen -k rsa -b 2048 -i test-rsa-2048 CKA_ENCRYPT=true CKA_DECRYPT=true CKA_SIGN=true CKA_VERIFY=true
@@ -221,8 +232,8 @@ Generating, please wait... Key Generation succeeded
 $
 ```
 
- - For HMAC key (excepting on nCipher HSMs), you need to specify ```CKA_DERIVE=true```. 
- - ```-b``` parameter specifies how many bits are used to generate the key. It is rounded up to the next byte boundary.
+ - For HMAC key (excepting on nCipher HSMs), you need to specify `CKA_DERIVE=true`. 
+ - `-b` parameter specifies how many bits are used to generate the key. It is rounded up to the next byte boundary.
 
 ```bash
 $ p11keygen -k generic -b 256 -i test-hmac-32-bytes CKA_DERIVE=true
@@ -232,8 +243,8 @@ Generating, please wait... Key Generation succeeded
 $
 ```
 
- - For generating HMAC key on nCipher, you need to use one of the following key types: ```hmacsha1```, ```hmacsha256```, ```hmacsha384```, ```hmacsha512```; In addition, specify ```CKA_SIGN=true``` and ```CKA_VERIFY=true```. 
- - ```-b``` parameter specifies how many bits are used to generate the key. It is rounded up to the next byte boundary.
+ - For generating HMAC key on nCipher, you need to use one of the following key types: `hmacsha1`, `hmacsha256`, `hmacsha384`, `hmacsha512`\; In addition, specify `CKA_SIGN=true` and `CKA_VERIFY=true`. 
+ - `-b` parameter specifies how many bits are used to generate the key. It is rounded up to the next byte boundary.
 
 ## p11kcv
 Computes the key check value of a symmetric key.
@@ -241,16 +252,16 @@ Computes the key check value of a symmetric key.
 ## p11req
 Generate a PKCS\#10 CSR. Important options are:
 
- - ```-i```: the label of the key 
- - ```-d```: subject DN - Caution: must be specified in strict OpenSSL format, which is with a leading ```/``` character. In addition, the order in which the subject name is given is NOT inversed. If the CSR DN must comply with network order ( e.g. for inclusion of the certificate into an LDAP database), you MUST reverse the order. E.g. ```/dc=com/dc=company/ou=whatever/cn=test cert```
-- ```-e``` ( may be specified several times): SAN field. It is prefixed with
-    ```DNS:``` for a DNS entry, ```email:``` for an email entry, and ```IP:```for
+ - `-i`: the label of the key 
+ - `-d`: subject DN - Caution: must be specified in strict OpenSSL format, which is with a leading `/` character. In addition, the order in which the subject name is given is NOT inversed. If the CSR DN must comply with network order ( e.g. for inclusion of the certificate into an LDAP database), you MUST reverse the order. E.g. `/dc=com/dc=company/ou=whatever/cn=test cert`
+- `-e` ( may be specified several times): SAN field. It is prefixed with
+    `DNS:` for a DNS entry, `email:` for an email entry, and `IP:`for
     an IPv4 entry ( four dot notation).
-- ```-H``` : hashing algorithm (```sha1```, ```sha256```, \.... )
-- ```-X```: add a subject key identifier to the CSR.
-- ```-F```: do not perform signature. This can be useful in some case where the private key does not have ```CKA_SIGN``` property asserted, but where a CSR is yet required.
-- ```-v```: be verbose.
-- ```-o [filename]```: output file
+- `-H` : hashing algorithm (`sha1`, `sha256`, \.... )
+- `-X`: add a subject key identifier to the CSR.
+- `-F`: do not perform signature. This can be useful in some case where the private key does not have `CKA_SIGN` property asserted, but where a CSR is yet required.
+- `-v`: be verbose.
+- `-o [filename]`: output file
 - 
 ```bash
 $ p11req -i test-rsa-2048 -d \'/CN=test/OU=my dept/C=BE\' -H sha256 -e DNS:anotherhost.int -e email:writeme\@mastercard.com 
@@ -274,9 +285,9 @@ dOaYPtY2vDku2as4Y5oj9g4Aht26yqNsYQFNKw==
 ```
 
 ## p11importcert
-This utility will load a PEM or DER formatted certificate and import it back. ```The CKA_ID``` will be adjusted according to IBM rules.
+This utility will load a PEM or DER formatted certificate and import it back. `The CKA_ID` will be adjusted according to IBM rules.
 
-If needed, the trust bit can be set ( using the ```-T``` option, in combination with the ```-S``` option).
+If needed, the trust bit can be set ( using the `-T` option, in combination with the `-S` option).
 
 ```bash
 $ p11importcert -f test.crt -i test-rsa-2048
@@ -287,7 +298,7 @@ $
 ```
 
 ## p11importpubk
-Similarily to ```p11importcert```, this utility will load a PEM or DER formatted public key and import it into the PKCS\#11 token. The ``CKA_ID```
+Similarily to `p11importcert`, this utility will load a PEM or DER formatted public key and import it into the PKCS\#11 token. The `CKA_ID`
 will be adjusted according to IBM rules.
 
 ```bash
@@ -334,7 +345,7 @@ xL4oxL4oxL4oxL4oxL4oxL4oxL4oxL4oxL4oxL4o
 
 p11wrap
 -------
-Used to wrap jeys.
+Used to wrap keys.
 yet to document
 
 p11unwrap
